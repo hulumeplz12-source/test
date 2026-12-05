@@ -915,7 +915,10 @@ function shooter(gad) {
       }
       say("    rop stack takes " + STATE.batch + " calls per entry");
     }
-    const batch = (hh.prepareMany && hh.runPrepared && stub) ? (STATE.batch || 0) : 0;
+    /* Force individual calls -- the batched ROP chain (prepareMany/runPrepared)
+       returns in 0.00 ms on 14.04, meaning the chain isn't executing the
+       syscalls. Individual sc() calls are slower but each one actually fires. */
+    const batch = 0;
     const prepared = [];
     if (batch) {
       const calls = [];
