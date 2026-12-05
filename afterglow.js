@@ -2089,6 +2089,7 @@ async function attempt(ctx, opts) {
     say("[1] leak: queue=" + r + " sprays=" + shot.sprayed + " anchor="
         + (found ? text(found) : "missed")
         + ((found && voted && same(found, voted)) ? " (both readings agree)" : ""));
+    if (shot.why) say("  why: " + shot.why);
     if (!found) {
       if (r === null && shot.sprayed === 0) {
         say("    no free apm unit left -- this boot is spent, reboot the console.");
