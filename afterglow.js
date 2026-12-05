@@ -890,6 +890,17 @@ function shooter(gad) {
       socks.push(fd);
     }
 
+    /* Probe: verify setsockopt actually allocates before batching */
+    if (socks.length) {
+      const sopt = sc(S.setsockopt, socks[0], 41, 51, body.at, TUNE.object).i32;
+      say("    setsockopt probe rv=" + sopt + " errno=" + host().errno());
+      if (sopt < 0) {
+        this.why = "setsockopt(IPV6_RTHDR) refused, errno " + host().errno();
+        for (let i = 0; i < socks.length; i++) sc(S.close, socks[i]);
+        return null;
+      }
+    }
+
     const hh = host();
     const stub = stubFor(S.setsockopt);
     if (STATE.batch === undefined && hh.prepareMany && stub) {
