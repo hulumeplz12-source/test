@@ -145,7 +145,8 @@
         height: 100vh;
       }
       body.log #spin,
-      body.log #msg {
+      body.log #msg,
+      body.log #hxlog {
         display: none;
       }
       body.log #wrap {
@@ -216,7 +217,7 @@
     <div id="ramBox"></div>
     <div id="spin"></div>
     <div id="attempt"></div>
-    <div id="msg">Restart your console</div>
+    <div id="msg">Running...</div>
     <div id="wrap">
       <div id="state"></div>
       <div id="out"></div>
@@ -254,7 +255,7 @@
       };
     </script>
     <script type="module">
-      import "./jb.js?v=8";
+      import "./jb.js?v=9";
     </script>
     <script nomodule>
       var d = document.createElement("pre");

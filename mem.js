@@ -883,6 +883,7 @@ export function installWindowP(c, options) {
     write2,
     write4,
     write8,
+    readInto,
     leakval,
   };
   globalThis.p = prim;

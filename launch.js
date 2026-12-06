@@ -8,6 +8,27 @@ var TARGET = {
   goldhen: "log=1&afterglow=run&mode=goldhen",
 };
 
+/* Forward diagnostic/override parameters from the landing URL to the
+ * run page.  The run page refuses to arm without a referrer from this
+ * directory, so typing jb.html?… directly is not a usable test path on
+ * the console.  Open index.html?diag=idt (or index.html?kbase=…&idt=…)
+ * and the start button carries them across with the correct referrer. */
+(function () {
+  try {
+    var q = new URLSearchParams(location.search);
+    var add = "";
+    var keys = ["kbase", "idt", "seed", "libc", "pkb", "verbose", "attempts", "kevent"];
+    for (var i = 0; i < keys.length; i++) {
+      var v = q.get(keys[i]);
+      if (v !== null) add += "&" + keys[i] + "=" + encodeURIComponent(v);
+    }
+    if (q.get("diag") === "idt") add += "&kbase=idt";
+    if (add) {
+      for (var k in TARGET) TARGET[k] += add;
+    }
+  } catch (e) {}
+})();
+
 var AUTOSTART_SECONDS = 5;
 var STORE_KEY = "afterglow.choice";
 
