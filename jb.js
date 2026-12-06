@@ -1631,8 +1631,6 @@ let mainMf = null,
             } else {
               mark("HX", "prison0 verify failed — wrong kernel base");
             }
-          } else {
-            mark("HX", "no kernel address available to seed sp_hx_krw");
           }
         } catch (hxError) {
           mark("HX-FAIL", hxError && hxError.message ? hxError.message : String(hxError));
