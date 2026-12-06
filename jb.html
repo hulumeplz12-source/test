@@ -222,8 +222,23 @@
       <div id="out"></div>
     </div>
     <p class="byline">afterglow by well0nez/m0zz</p>
+    <script>
+      /* Diagnostic: catch module load failures on PS4 WebKit */
+      window.onerror = function(msg, src, line, col, err) {
+        var d = document.createElement("pre");
+        d.style.cssText = "position:fixed;top:60px;left:10px;right:10px;color:#f99;font:12px monospace;z-index:999;white-space:pre-wrap";
+        d.textContent = "JS ERROR: " + msg + "\n" + (src||"") + ":" + line + ":" + col;
+        document.body.appendChild(d);
+      };
+    </script>
     <script type="module">
       import "./jb.js";
+    </script>
+    <script nomodule>
+      var d = document.createElement("pre");
+      d.style.cssText = "position:fixed;top:60px;left:10px;right:10px;color:#f99;font:12px monospace;z-index:999";
+      d.textContent = "ERROR: this browser does not support ES modules";
+      document.body.appendChild(d);
     </script>
   </body>
 </html>
