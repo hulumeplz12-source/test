@@ -13,15 +13,15 @@
          shared stylesheet; this one may not. -->
     <style>
       :root {
-        --bg: #0b0d10;
-        --panel: #0e1116;
-        --sunk: #11151b;
-        --line: #1e2732;
-        --fg: #c8ced8;
-        --bright: #e6ebf2;
-        --dim: #7c8798;
-        --faint: #4d5765;
-        --ok: #7fd0a0;
+        --bg: #12061a;
+        --panel: #1a0c28;
+        --sunk: #0f0818;
+        --line: #2a1540;
+        --fg: #d4c8e0;
+        --bright: #f0e8f8;
+        --dim: #6b4d8a;
+        --faint: #4a3060;
+        --ok: #b87fe0;
         --bad: #d08a7f;
         --warn: #d8c07f;
         --sans: "Segoe UI", system-ui, sans-serif;
@@ -40,16 +40,27 @@
         font: 15px/1.45 var(--sans);
       }
       #brand {
-        padding: 8px 10px;
+        padding: 8px 10px 6px;
         border-bottom: 1px solid var(--line);
         background: var(--panel);
         text-align: center;
       }
       #brand b {
-        color: var(--bright);
+        color: #c4a0e8;
         font-size: 15px;
         font-weight: 700;
         letter-spacing: 0.14em;
+      }
+      .credit {
+        display: block;
+        margin-top: 2px;
+        font: 10px/1 var(--mono);
+        color: var(--dim);
+        letter-spacing: 0.04em;
+      }
+      .credit strong {
+        color: var(--ok);
+        font-weight: 600;
       }
       /* The live heap readout sits in the flow under the bar. Nothing here
          scrolls the document itself, so it stays in view without being
@@ -190,7 +201,7 @@
         color: var(--warn);
       }
       code {
-        color: #9fb3d0;
+        color: #a893c8;
       }
     </style>
   </head>
@@ -198,7 +209,10 @@
     <!-- jb.js owns the body class: .log while the step log is shown, .done or
          .fail once the chain has settled. The ids below are its contract --
          #ramBox, #msg, #state and #out are read by name. -->
-    <div id="brand"><b>afterglow</b></div>
+    <div id="brand">
+      <b>afterglow</b>
+      <span class="credit">built by <strong>RMiHARG</strong></span>
+    </div>
     <div id="ramBox"></div>
     <div id="spin"></div>
     <div id="attempt"></div>
@@ -207,7 +221,7 @@
       <div id="state"></div>
       <div id="out"></div>
     </div>
-    <p class="byline">by well0nez/m0zz</p>
+    <p class="byline">afterglow by well0nez/m0zz</p>
     <script type="module">
       import "./jb.js";
     </script>

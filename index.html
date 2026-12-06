@@ -6,16 +6,17 @@
     <title>afterglow</title>
     <style>
       :root {
-        --bg: #0b0d10;
-        --panel: #0e1116;
-        --sunk: #11151b;
-        --line: #1e2732;
-        --fg: #c8ced8;
-        --bright: #e6ebf2;
-        --dim: #7c8798;
-        --faint: #4d5765;
-        --ok: #7fd0a0;
-        --accent: #7facd0;
+        --bg: #12061a;
+        --panel: #1a0c28;
+        --sunk: #0f0818;
+        --line: #2a1540;
+        --fg: #d4c8e0;
+        --bright: #f0e8f8;
+        --dim: #6b4d8a;
+        --faint: #4a3060;
+        --ok: #b87fe0;
+        --accent: #c4a0e8;
+        --glow: rgba(184, 127, 224, 0.15);
         --sans: "Segoe UI", system-ui, sans-serif;
         --mono: Consolas, "DejaVu Sans Mono", monospace;
       }
@@ -38,18 +39,29 @@
       #brand {
         position: fixed;
         top: 0; left: 0; right: 0;
-        padding: 10px 0;
+        padding: 10px 0 8px;
         background: var(--panel);
         border-bottom: 1px solid var(--line);
         text-align: center;
         z-index: 10;
       }
       #brand b {
-        color: var(--bright);
+        color: var(--accent);
         font-size: 16px;
         font-weight: 700;
         letter-spacing: 0.18em;
         text-transform: lowercase;
+      }
+      .credit {
+        display: block;
+        margin-top: 2px;
+        font: 10px/1 var(--mono);
+        color: var(--dim);
+        letter-spacing: 0.04em;
+      }
+      .credit strong {
+        color: var(--ok);
+        font-weight: 600;
       }
 
       /* ---- card ---- */
@@ -112,7 +124,7 @@
       }
       .opt:has(input:checked) {
         border-color: var(--ok);
-        background: rgba(127, 208, 160, 0.06);
+        background: var(--glow);
       }
       .opt input[type="radio"],
       .opt input[type="checkbox"] {
@@ -179,17 +191,34 @@
       /* ---- footer ---- */
       .byline {
         position: fixed;
-        bottom: 10px;
-        left: 0; right: 0;
+        bottom: 0; left: 0; right: 0;
         text-align: center;
+        padding: 10px 0 12px;
         color: var(--faint);
-        font: 11px/1 var(--mono);
-        letter-spacing: 0.06em;
+        font: 11px/1.4 var(--mono);
+        letter-spacing: 0.04em;
+      }
+      .byline a {
+        color: var(--dim);
+        text-decoration: none;
+        transition: color 0.15s;
+      }
+      .byline a:hover {
+        color: var(--ok);
+      }
+      .social {
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+        margin-top: 4px;
       }
     </style>
   </head>
   <body>
-    <div id="brand"><b>afterglow</b></div>
+    <div id="brand">
+      <b>afterglow</b>
+      <span class="credit">built by <strong>RMiHARG</strong></span>
+    </div>
 
     <div class="shell">
       <img class="meme" src="meme.png" alt="" />
@@ -219,7 +248,13 @@
       </main>
     </div>
 
-    <p class="byline">by well0nez/m0zz</p>
+    <div class="byline">
+      afterglow by well0nez/m0zz
+      <div class="social">
+        <a href="https://www.tiktok.com/@rmiharg" target="_blank">tiktok @rmiharg</a>
+        <a href="https://x.com/DanielMakesKits" target="_blank">x @DanielMakesKits</a>
+      </div>
+    </div>
     <script src="launch.js"></script>
   </body>
 </html>
