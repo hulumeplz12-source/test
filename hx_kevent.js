@@ -26,7 +26,12 @@ let _kbase = null;
 /* Called by jb.js before importing sp_hx_krw.js */
 export function initHxBridge(ctx, kbase) {
   _ctx = ctx;
-  _kbase = kbase;   /* int64, kernel base from afterglow's leak phase */
+  _kbase = kbase;   /* int64 or null — kernel base, can be set later via setHxKbase */
+}
+
+/* Set or update kernel base after discovery */
+export function setHxKbase(kbase) {
+  _kbase = kbase;
 }
 
 /* syscall number table — same as afterglow's S */
