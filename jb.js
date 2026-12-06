@@ -976,8 +976,9 @@ let mainMf = null,
          (afterglow=probe) fires no trigger and patches nothing, so a restored
          page may run that. */
       let agOk = false, agRan = false;
+      let ag = null;
       try {
-        const ag = await import("./afterglow.js");
+        ag = await import("./afterglow.js");
         // Exactly what afterglow reaches for, counted rather than guessed.
         const agCtx = {
           p: p, callAddr: callAddr, bufAddr: bufAddr, errno: errno,
