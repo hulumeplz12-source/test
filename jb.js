@@ -315,6 +315,7 @@ function finishUI(ok, ran) {
 }
 function mark(tag, detail) {
   lastMark = Date.now();
+  if (window._hxLog) try { window._hxLog(tag, detail); } catch(_){}
   const raw = detail;
   detail = terse(detail);
 

@@ -222,13 +222,35 @@
       <div id="out"></div>
     </div>
     <p class="byline">afterglow by well0nez/m0zz</p>
+    <div id="hxlog" style="position:fixed;top:85px;left:0;right:0;bottom:0;overflow-y:auto;padding:6px 8px;background:#0a0412;font:11px/1.4 Consolas,monospace;color:#c4a0e8;white-space:pre-wrap;z-index:900;border-top:1px solid #2a1540"></div>
     <script>
+      /* Live log panel — catches every mark() call via _hxLog hook */
+      (function(){
+        var el = document.getElementById("hxlog");
+        var count = 0;
+        window._hxLog = function(tag, detail) {
+          count++;
+          var line = document.createElement("div");
+          line.style.borderBottom = "1px solid #1a0c28";
+          line.style.padding = "1px 0";
+          var t = document.createElement("span");
+          t.style.color = tag.indexOf("FAIL") !== -1 ? "#f99" :
+                          tag.indexOf("OK") !== -1 ? "#b87fe0" :
+                          tag.indexOf("WARN") !== -1 ? "#d8c07f" : "#6b4d8a";
+          t.textContent = "[" + tag + "] ";
+          line.appendChild(t);
+          if (detail != null && detail !== "") {
+            var d = document.createTextNode(String(detail));
+            line.appendChild(d);
+          }
+          el.appendChild(line);
+          if (count > 300) el.removeChild(el.firstChild);
+          el.scrollTop = el.scrollHeight;
+        };
+      })();
       /* Diagnostic: catch module load failures on PS4 WebKit */
       window.onerror = function(msg, src, line, col, err) {
-        var d = document.createElement("pre");
-        d.style.cssText = "position:fixed;top:60px;left:10px;right:10px;color:#f99;font:12px monospace;z-index:999;white-space:pre-wrap";
-        d.textContent = "JS ERROR: " + msg + "\n" + (src||"") + ":" + line + ":" + col;
-        document.body.appendChild(d);
+        if (window._hxLog) window._hxLog("JS-ERROR", msg + " " + (src||"") + ":" + line + ":" + col);
       };
     </script>
     <script type="module">
