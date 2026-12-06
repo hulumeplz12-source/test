@@ -28,7 +28,18 @@ function showNotice(text) {
 function showRetry() {
   if (retryShown) return;
   retryShown = true;
-  showNotice("exploit failed - please retry (reopen browser)");
+  showNotice("exploit stalled — close browser and reopen");
+}
+
+/* Attempt counter visible during the WebKit spray phase. */
+const attemptEl = document.getElementById("attempt");
+let maxAttempts = 0;
+function showAttempt(n, max) {
+  maxAttempts = max || maxAttempts;
+  if (attemptEl) attemptEl.textContent = "attempt " + n + "/" + maxAttempts;
+}
+function hideAttempt() {
+  if (attemptEl) attemptEl.textContent = "";
 }
 
 const WATCHDOG_MS = 45000;
@@ -218,17 +229,26 @@ function updateRamBox() {
       "core: error";
   }
 
-  ramBox.textContent =
-    heapText + " | " + coreText;
+  /* On PS4 performance.memory is unavailable, so only show the core
+     stats once they exist — that is what actually matters. */
+  if (globalThis.__CORE_MEM_INFO) {
+    ramBox.textContent = coreText;
+  } else {
+    ramBox.textContent = "";
+  }
 }
 
 if (ramBox) {
-  updateRamBox();
-
-  setInterval(
-    updateRamBox,
-    500,
-  );
+  /* On PS4 performance.memory is unavailable, so the heap line is always
+     N/A. Only show the box once core.js has set __CORE_MEM_INFO, so
+     public testers don't stare at a meaningless "N/A" readout. */
+  ramBox.style.display = "none";
+  setInterval(function () {
+    updateRamBox();
+    if (globalThis.__CORE_MEM_INFO && ramBox.style.display === "none") {
+      ramBox.style.display = "";
+    }
+  }, 500);
 }
 
 /* Not when the page is on its way home: log mode hides #msg, which is
@@ -237,17 +257,61 @@ if (SHOW_LOG && !SENT_HOME && document.body) document.body.className = "log";
 /* `ran` says whether the kernel stage was entered. A failure before that
    costs nothing and a reload is enough; a failure after it may leave the
    handles armed, and then only a cold start is safe. */
+/* Auto-reload: when the WebKit stage fails (kernel not touched), reload
+   after a short delay so public testers don't have to do it manually.
+   Only the first three auto-reloads fire; after that the page stays put
+   with a manual-retry message so the console is not stuck in a loop. */
+const AUTO_RELOAD_KEY = "ag_auto_reloads";
+const MAX_AUTO_RELOADS = 3;
+function bumpAutoReloads() {
+  try {
+    const n = parseInt(sessionStorage.getItem(AUTO_RELOAD_KEY) || "0", 10) || 0;
+    sessionStorage.setItem(AUTO_RELOAD_KEY, String(n + 1));
+    return n + 1;
+  } catch (e) { return 99; }
+}
+function resetAutoReloads() {
+  try { sessionStorage.removeItem(AUTO_RELOAD_KEY); } catch (e) {}
+}
+function currentAutoReloads() {
+  try { return parseInt(sessionStorage.getItem(AUTO_RELOAD_KEY) || "0", 10) || 0; } catch (e) { return 99; }
+}
+
 function finishUI(ok, ran) {
   endWatchdog();
+  hideAttempt();
   if (SHOW_LOG || !document.body) return;
   const m = document.getElementById("msg");
-  if (m)
-    m.textContent = ok
-      ? "DONE"
-      : ran
-        ? "Restart your console"
-        : "Refresh the page and run again";
-  document.body.className = ok ? "done" : "fail";
+
+  if (ok) {
+    resetAutoReloads();
+    if (m) m.textContent = "DONE";
+    document.body.className = "done";
+    return;
+  }
+
+  if (ran) {
+    /* Kernel was touched — only a cold reboot is safe. */
+    resetAutoReloads();
+    if (m) m.textContent = "Restart your console";
+    document.body.className = "fail";
+    return;
+  }
+
+  /* Pre-kernel failure: auto-reload if under the cap. */
+  const count = currentAutoReloads();
+  if (count < MAX_AUTO_RELOADS) {
+    if (m) m.textContent = "retrying... (" + (count + 1) + "/" + MAX_AUTO_RELOADS + ")";
+    document.body.className = "fail";
+    bumpAutoReloads();
+    setTimeout(function () { try { location.reload(); } catch (e) {} }, 2000);
+    return;
+  }
+
+  /* Exhausted auto-reloads. */
+  resetAutoReloads();
+  if (m) m.textContent = "Exploit failed — close browser and try again";
+  document.body.className = "fail";
 }
 function mark(tag, detail) {
   lastMark = Date.now();
@@ -439,6 +503,7 @@ let mainMf = null,
       const carrier = await establishPrimitive({
         maxAttempts: ATTEMPTS,
         onEvent: function (tag, detail, attempt) {
+          if (attempt != null) showAttempt(attempt, ATTEMPTS);
           const writer = PRIMITIVE_LOUD.test(tag) ? mark : trace;
 
           writer(
@@ -601,18 +666,21 @@ let mainMf = null,
     );
 
 
-    state("running the primitive...", "warn");
+    state("setting up exploit...", "warn");
     await new Promise((r) => setTimeout(r, 0));
 
     const PRIMITIVE_LOUD = /FAIL|ERROR|THREW|RETRY|ABORT|PASS/i;
     const carrier = await establishPrimitive({
       maxAttempts: ATTEMPTS,
-      onEvent: (t, d, a) =>
+      onEvent: (t, d, a) => {
+        if (a != null) showAttempt(a, ATTEMPTS);
         (PRIMITIVE_LOUD.test(t) ? mark : trace)(
           t,
           (a != null ? "[" + a + "] " : "") + (d || ""),
-        ),
+        );
+      },
     });
+    hideAttempt();
     installWindowP(carrier, { promote: false });
     if (!window.p) throw new Error("window.p was not installed");
     p = window.p;
@@ -1590,10 +1658,12 @@ let mainMf = null,
     try { finishUI(false); } catch (e) {}
   } catch (eOuter) {
     try { mark("JB-THREW", (eOuter && eOuter.message) || String(eOuter)); } catch (e) {}
-    endWatchdog();
-    // Put it on the television. A failure in the WebKit stage touched
-    // NOTHING -- no apm unit spent, no kernel byte written. Reopening the
-    // browser is enough; rebooting the console would waste a cycle.
-    showRetry();
+    // A failure in the WebKit stage touched NOTHING -- no apm unit spent,
+    // no kernel byte written. Auto-reload handles the retry for public
+    // testers; after MAX_AUTO_RELOADS they get a manual-retry message.
+    try { finishUI(false, false); } catch (e) {
+      endWatchdog();
+      showRetry();
+    }
   }
 })();

@@ -64,6 +64,21 @@
         text-overflow: ellipsis;
         white-space: nowrap;
       }
+      /* Attempt counter sits under the spinner. */
+      #attempt {
+        position: fixed;
+        top: calc(50% + 56px);
+        left: 0;
+        right: 0;
+        text-align: center;
+        color: var(--dim);
+        font: 13px/1 var(--mono);
+        letter-spacing: 0.04em;
+      }
+      body.done #attempt,
+      body.fail #attempt {
+        display: none;
+      }
       /* Running: a spinner under the bar. jb.js switches the body to .done,
          .fail or .log. */
       #spin {
@@ -184,8 +199,9 @@
          .fail once the chain has settled. The ids below are its contract --
          #ramBox, #msg, #state and #out are read by name. -->
     <div id="brand"><b>afterglow</b></div>
-    <div id="ramBox">RAM: checking...</div>
+    <div id="ramBox"></div>
     <div id="spin"></div>
+    <div id="attempt"></div>
     <div id="msg">Restart your console</div>
     <div id="wrap">
       <div id="state"></div>
