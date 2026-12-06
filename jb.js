@@ -977,10 +977,11 @@ let mainMf = null,
          page may run that. */
       let agOk = false, agRan = false;
       let ag = null;
+      let agCtx = null;
       try {
         ag = await import("./afterglow.js");
         // Exactly what afterglow reaches for, counted rather than guessed.
-        const agCtx = {
+        agCtx = {
           p: p, callAddr: callAddr, bufAddr: bufAddr, errno: errno,
           params: params, keepAlive: keepAlive, mark: mark, state: state,
           libkernelBase: libkernelBase, webkitBase: webkitBase,
