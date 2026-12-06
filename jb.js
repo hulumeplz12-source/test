@@ -1093,15 +1093,15 @@ let mainMf = null,
                       mark("HX-DUMP", "kinfo_proc is all zeros");
                     }
 
-                    /* Scan for kernel pointers — widen the pattern:
-                       canonical kernel VA on PS4 is 0xFFFFxxxxYYYYYYYY
-                       where xxxx >= 8000. Check any hi with top bit set
-                       AND sign-extension (top 16 bits = 0xFFFF). */
+                    /* Scan for kernel pointers — canonical kernel VA on PS4:
+                       0xFFFFxxxx_YYYYYYYY where xxxx >= 8000, lo != 0.
+                       Exclude lo=0 (catches -1 sentinels like 0xFFFFFFFF:00000000)
+                       and exclude hi=0xFFFFFFFF with lo < 0x1000 (small negatives). */
                     for (let off = 0; off <= gotLen - 8; off += 8) {
                       const hi = kpDv.getUint32(off + 4, true);
                       const lo = kpDv.getUint32(off, true);
-                      /* Match: 0xFFFFxxxx where xxxx has bit 15 set (canonical kernel) */
-                      if ((hi >>> 16) === 0xffff && (hi & 0x8000) !== 0) {
+                      if ((hi >>> 16) === 0xffff && (hi & 0x8000) !== 0 &&
+                          lo !== 0 && !(hi === 0xffffffff && lo < 0x1000)) {
                         seedKva = { lo: lo, hi: hi, off: off };
                         mark("HX-SYSCTL", "kptr at +" + off.toString(16) + "=" +
                              hi.toString(16) + ":" + lo.toString(16));
@@ -1164,7 +1164,8 @@ let mainMf = null,
                     for (let off = 0; off <= gotLen - 8; off += 8) {
                       const hi = leakDv.getUint32(off + 4, true);
                       const lo = leakDv.getUint32(off, true);
-                      if ((hi >>> 16) === 0xffff && (hi & 0x8000) !== 0) {
+                      if ((hi >>> 16) === 0xffff && (hi & 0x8000) !== 0 &&
+                          lo !== 0 && !(hi === 0xffffffff && lo < 0x1000)) {
                         seedKbase = new int64(lo, hi);
                         mark("HX-SYSCTL", "kern.file kptr at +" + off.toString(16) +
                              "=" + hi.toString(16) + ":" + lo.toString(16));
@@ -1260,7 +1261,8 @@ let mainMf = null,
                   for (let off = 0; off <= fdGotLen - 8; off += 8) {
                     const hi = fdDv.getUint32(off + 4, true);
                     const lo = fdDv.getUint32(off, true);
-                    if ((hi >>> 16) === 0xffff && (hi & 0x8000) !== 0) {
+                    if ((hi >>> 16) === 0xffff && (hi & 0x8000) !== 0 &&
+                        lo !== 0 && !(hi === 0xffffffff && lo < 0x1000)) {
                       seedKbase = new int64(lo, hi);
                       mark("HX-LEAK", "filedesc kptr at +" + off.toString(16) +
                            "=" + hi.toString(16) + ":" + lo.toString(16));
@@ -1313,7 +1315,8 @@ let mainMf = null,
               for (let off = 0; off < 0x2000 - 8; off += 8) {
                 const hi = hxPageDv.getUint32(off + 4, true);
                 const lo = hxPageDv.getUint32(off, true);
-                if (hi === 0xffffffff && lo > 0x80000000 && lo < 0xf0000000) {
+                if ((hi >>> 16) === 0xffff && (hi & 0x8000) !== 0 &&
+                    lo !== 0 && !(hi === 0xffffffff && lo < 0x1000)) {
                   if (scanFound < 8)
                     mark("HX-SCAN", "kptr at PAGE+" + off.toString(16) + "=" +
                          hi.toString(16) + ":" + lo.toString(16));
