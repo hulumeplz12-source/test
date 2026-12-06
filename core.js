@@ -454,7 +454,7 @@ function plausibleCell(value) {
 
 function plausibleAddress(value) {
   return (
-    value > 0x100000000 &&
+    value >= 0 &&
     value <= 0xffffffffffff &&
     value <= 9007199254740991 &&
     Math.floor(value) === value
